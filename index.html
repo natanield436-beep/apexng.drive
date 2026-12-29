@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ApexNG.drive</title>
+  <script src="https://jsdelivr.net"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
     html, body { width: 100vw; height: 100vh; overflow: hidden; background: #141619; color: #fff; }
@@ -91,7 +92,7 @@
       </div>
       <div class="tile" id="btn-camera-menu">
         <h3>Câmera</h3>
-        <p>Perseguição / Capô</p>
+        <p id="cam-label">Perseguição</p>
       </div>
       <div class="tile" onclick="alert('Controles: W/A/S/D dirigir | Espaço freio | C câmera | L faróis | R reparar')">
         <h3>Controles</h3>
@@ -137,11 +138,9 @@
     </div>
   </div>
 
-  <script type="module">
-    import * as THREE from 'https://unpkg.com';
-
+  <script>
     const canvas = document.getElementById('game-canvas');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
@@ -160,7 +159,8 @@
     scene.add(dirLight);
 
     const roadCanvas = document.createElement('canvas');
-    roadCanvas.width = 256; roadCanvas.height = 256;
+    roadCanvas.width = 256;
+    roadCanvas.height = 256;
     const rCtx = roadCanvas.getContext('2d');
     rCtx.fillStyle = '#181b20';
     rCtx.fillRect(0, 0, 256, 256);
@@ -183,9 +183,11 @@
     const buildings = [];
     const blockStep = 48;
     const winCanvas = document.createElement('canvas');
-    winCanvas.width = 64; winCanvas.height = 64;
+    winCanvas.width = 64;
+    winCanvas.height = 64;
     const wCtx = winCanvas.getContext('2d');
-    wCtx.fillStyle = '#12151c'; wCtx.fillRect(0, 0, 64, 64);
+    wCtx.fillStyle = '#12151c';
+    wCtx.fillRect(0, 0, 64, 64);
 
     for (let y = 6; y < 60; y += 14) {
       for (let x = 6; x < 60; x += 14) {
@@ -196,3 +198,4 @@
     const winTex = new THREE.CanvasTexture(winCanvas);
     winTex.wrapS = winTex.wrapT = THREE.RepeatWrapping;
 
+    for (let gx = -4; gx <= 4; gx++) {
