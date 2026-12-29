@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ApexNG.drive</title>
-  <script src="https://jsdelivr.net"></script>
+  <script src="https://cloudflare.com"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
     html, body { width: 100vw; height: 100vh; overflow: hidden; background: #141619; color: #fff; }
@@ -12,7 +12,7 @@
 
     #main-menu {
       position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; justify-content: space-between;
-      background: radial-gradient(circle at 70% 50%, rgba(20,22,25,0.25), rgba(12,14,18,0.88));
+      background: radial-gradient(circle at 70% 50%, rgba(20,22,25,0.2), rgba(12,14,18,0.88));
       padding: 28px 40px;
     }
     .top-bar { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #ff6600; padding-bottom: 12px; }
@@ -94,7 +94,7 @@
         <h3>Câmera</h3>
         <p id="cam-label">Perseguição</p>
       </div>
-      <div class="tile" onclick="alert('Controles: W/A/S/D dirigir | Espaço freio | C câmera | L faróis | R reparar')">
+      <div class="tile" id="btn-help">
         <h3>Controles</h3>
         <p>Teclado WASD + Atalhos</p>
       </div>
@@ -199,3 +199,4 @@
     winTex.wrapS = winTex.wrapT = THREE.RepeatWrapping;
 
     for (let gx = -4; gx <= 4; gx++) {
+      for (let gz = -4; gz <= 4; gz++) {
