@@ -1,202 +1,124 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ApexNG.drive</title>
-  <script src="https://cloudflare.com"></script>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-    html, body { width: 100vw; height: 100vh; overflow: hidden; background: #141619; color: #fff; }
-    #game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-
-    #main-menu {
-      position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; justify-content: space-between;
-      background: radial-gradient(circle at 70% 50%, rgba(20,22,25,0.2), rgba(12,14,18,0.88));
-      padding: 28px 40px;
-    }
-    .top-bar { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #ff6600; padding-bottom: 12px; }
-    .brand { display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 800; letter-spacing: 1px; }
-    .brand-icon { width: 36px; height: 36px; background: #ff6600; border-radius: 6px; display: grid; place-items: center; font-weight: 900; color: #111; }
-    .brand span { color: #ff6600; }
-    .menu-grid { display: grid; grid-template-columns: repeat(3, 220px); gap: 14px; max-width: 700px; }
-    .tile {
-      background: rgba(24, 27, 32, 0.88); border: 1px solid rgba(255,255,255,0.12); border-left: 4px solid #ff6600;
-      padding: 18px; border-radius: 4px; cursor: pointer; transition: 0.15s; display: flex; flex-direction: column; justify-content: space-between; height: 110px;
-    }
-    .tile:hover { background: #ff6600; color: #111; transform: translateY(-2px); }
-    .tile.primary { grid-column: span 2; background: linear-gradient(135deg, #ff6600, #cc4400); color: #fff; border: none; }
-    .tile.primary:hover { filter: brightness(1.1); color: #fff; }
-    .tile h3 { font-size: 18px; text-transform: uppercase; letter-spacing: 0.5px; }
-    .tile p { font-size: 12px; opacity: 0.85; }
-    .bottom-bar { display: flex; justify-content: space-between; font-size: 12px; color: #aaa; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px; }
-
-    #loading-screen {
-      position: fixed; inset: 0; z-index: 30; background: #101215; display: none;
-      flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-    }
-    .load-box { width: 420px; max-width: 85vw; }
-    .load-bar-bg { width: 100%; height: 10px; background: #262a32; border-radius: 5px; overflow: hidden; margin-top: 8px; }
-    .load-bar-fill { width: 0%; height: 100%; background: #ff6600; transition: width 0.1s; }
-
-    #hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; display: none; }
-    .hud-btn {
-      pointer-events: auto; position: absolute; top: 16px; left: 16px; background: rgba(20,22,26,0.85);
-      border: 1px solid #ff6600; color: #fff; padding: 8px 14px; border-radius: 4px; cursor: pointer; font-weight: 700;
-    }
-    .damage-app {
-      position: absolute; top: 64px; left: 16px; width: 130px; background: rgba(20,22,26,0.82);
-      border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 10px; text-align: center;
-    }
-    .car-diagram { width: 54px; height: 96px; margin: 6px auto; border: 2px solid #2ecc71; border-radius: 10px; position: relative; transition: 0.2s; }
-    .minimap {
-      position: absolute; bottom: 18px; left: 18px; width: 150px; height: 150px; border-radius: 50%;
-      background: rgba(15,18,22,0.88); border: 2px solid #ff6600; overflow: hidden;
-    }
-    .tacho-app {
-      position: absolute; bottom: 18px; right: 18px; display: flex; align-items: flex-end; gap: 12px;
-      background: rgba(20,22,26,0.86); border: 1px solid rgba(255,255,255,0.15); padding: 14px 18px; border-radius: 10px;
-    }
-    .tacho-circle {
-      width: 130px; height: 130px; border-radius: 50%; border: 6px solid #2b303a; border-top-color: #ff6600; border-right-color: #e74c3c;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-    }
-    .speed-val { font-size: 34px; font-weight: 800; line-height: 1; }
-    .gear-badge { background: #ff6600; color: #111; font-weight: 900; padding: 2px 10px; border-radius: 4px; margin-top: 4px; font-size: 14px; }
-    .pedals { display: flex; gap: 6px; height: 110px; align-items: flex-end; }
-    .pedal-col { width: 14px; height: 100%; background: #262a32; border-radius: 3px; display: flex; align-items: flex-end; overflow: hidden; }
-    .pedal-fill { width: 100%; height: 0%; transition: height 0.05s; }
-    .controls-hint { position: absolute; top: 16px; right: 18px; background: rgba(20,22,26,0.8); padding: 8px 12px; border-radius: 6px; font-size: 12px; color: #ccc; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>ApexNG.drive</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23ff6600'/><circle cx='11' cy='16' r='3' fill='%23fff'/><circle cx='21' cy='11' r='3' fill='%23fff'/><circle cx='21' cy='21' r='3' fill='%23fff'/><path d='M11 16L21 11M11 16L21 21' stroke='%23fff' stroke-width='2.2'/></svg>">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;font-family:'Segoe UI',system-ui,sans-serif}
+html,body{width:100vw;height:100vh;overflow:hidden;background:#0d0f12;color:#fff}
+canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;background:radial-gradient(circle,transparent 30%,rgba(10,12,15,.55) 100%)}
+.logo-bar{background:#fff;color:#141619;padding:10px 44px;margin-bottom:26px;display:flex;align-items:center;gap:10px;font-size:28px;font-weight:900;letter-spacing:-.5px;border-left:14px solid #ff6600;border-right:14px solid #ff6600;transform:skewX(-14deg);box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.logo-bar>*{transform:skewX(14deg)}
+.logo-bar span{color:#ff6600;font-style:italic}
+.grid-wrap{width:min(940px,94vw);display:flex;flex-direction:column;gap:10px}
+.row1{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;height:165px}
+.row2{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;height:155px}
+.tile{position:relative;background:rgba(20,22,25,.85);border:1px solid rgba(255,255,255,.12);border-radius:4px;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;transition:.16s;overflow:hidden;backdrop-filter:blur(6px)}
+.tile:hover{border-color:#ff6600;background:rgba(32,35,40,.94);transform:translateY(-2px)}
+.tile.primary{border-bottom:3px solid #ff6600}
+.tile svg{width:34px;height:34px;fill:#fff;margin-bottom:8px;opacity:.92}
+.tile h3{font-size:15px;font-weight:700;text-shadow:0 1px 4px #000}
+.tile small{font-size:11px;color:#ff6600;margin-top:2px;font-weight:600}
+.badge{position:absolute;top:8px;right:8px;background:#2b7de9;font-size:10px;font-weight:800;padding:2px 7px;border-radius:2px}
+.col4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sub-stack{display:flex;flex-direction:column;gap:6px}
+.btn-s{flex:1;background:rgba(20,22,25,.88);border:1px solid rgba(255,255,255,.12);border-radius:3px;color:#fff;font-size:12px;font-weight:600;cursor:pointer;transition:.15s}
+.btn-s:hover{border-color:#ff6600;background:#25282e}
+.btn-s.quit{background:rgba(130,36,28,.85)}
+.btn-s.quit:hover{background:#b83227}
+#toast{position:fixed;top:18px;right:18px;background:#141619;border-left:4px solid #ff6600;padding:10px 16px;font-size:13px;font-weight:700;border-radius:3px;opacity:0;transition:.25s;z-index:50;pointer-events:none}
+#loader{position:fixed;inset:0;background:#141619;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;padding:30px}
+.bar-bg{width:min(520px,85vw);height:10px;background:#252930;border-radius:2px;overflow:hidden;margin:18px 0 10px}
+.bar-fill{width:0%;height:100%;background:#ff6600;transition:width .08s linear}
+.tips{position:fixed;bottom:24px;font-size:12px;color:#aeb4be;background:rgba(0,0,0,.45);padding:8px 18px;border-radius:4px;border-left:3px solid #ff6600}
+#hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:15}
+.app{position:absolute;background:rgba(20,22,25,.84);border:1px solid rgba(255,255,255,.12);border-radius:4px;padding:10px;backdrop-filter:blur(4px)}
+#app-tl{top:14px;left:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.esc-btn{pointer-events:auto;background:#141619;color:#fff;border:1px solid #ff6600;padding:6px 12px;font-size:12px;font-weight:700;border-radius:3px;cursor:pointer}
+.esc-btn:hover{background:#ff6600;color:#141619}
+#app-bl{bottom:14px;left:14px}
+#app-br{bottom:14px;right:14px;display:flex;align-items:flex-end;gap:10px;background:transparent;border:none;backdrop-filter:none;padding:0}
+.pedals{display:flex;gap:5px;background:rgba(20,22,25,.84);padding:8px;border-radius:4px;border:1px solid rgba(255,255,255,.12)}
+.p-col{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9px;color:#bbb}
+.p-track{width:12px;height:68px;background:#101214;border-radius:2px;display:flex;align-items:flex-end;overflow:hidden}
+.p-bar{width:100%;height:0%;transition:height .05s}
+#opt-modal{position:fixed;inset:0;background:rgba(10,12,15,.75);z-index:30;display:none;align-items:center;justify-content:center}
+.opt-box{background:#141619;border:1px solid #ff6600;padding:22px;width:min(360px,90vw);border-radius:5px;display:flex;flex-direction:column;gap:14px}
+.opt-row{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.opt-row select,.opt-btn{background:#23272e;color:#fff;border:1px solid #444;padding:6px 12px;border-radius:3px;cursor:pointer;font-weight:600}
+.opt-btn{background:#ff6600;color:#141619;border-color:#ff6600;margin-top:4px}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com"
+  }
+}
+</script>
 </head>
 <body>
-  <canvas id="game-canvas"></canvas>
+<canvas id="c"></canvas>
+<div id="toast"></div>
 
-  <div id="main-menu">
-    <div class="top-bar">
-      <div class="brand"><div class="brand-icon">A</div>ApexNG<span>.drive</span></div>
-      <div style="font-size:13px; color:#ccc;">v1.0 Web Sim • Cidade na Chuva</div>
-    </div>
-    <div class="menu-grid">
-      <div class="tile primary" id="btn-play">
-        <h3>Freeroam — Jogar Agora</h3>
-        <p>Explorar a cidade noturna na chuva com física e dano</p>
-      </div>
-      <div class="tile" id="btn-color">
-        <h3>Cor do Carro</h3>
-        <p id="color-label">Vermelho Corsa</p>
-      </div>
-      <div class="tile" id="btn-weather">
-        <h3>Clima / Luz</h3>
-        <p id="weather-label">Noite Chuvosa</p>
-      </div>
-      <div class="tile" id="btn-camera-menu">
-        <h3>Câmera</h3>
-        <p id="cam-label">Perseguição</p>
-      </div>
-      <div class="tile" id="btn-help">
-        <h3>Controles</h3>
-        <p>Teclado WASD + Atalhos</p>
-      </div>
-    </div>
-    <div class="bottom-bar">
-      <span>Engine WebGL Procedural • Three.js</span>
-      <span>ApexNG.drive Public Build</span>
-    </div>
+<div id="menu">
+  <div class="logo-bar">
+    <svg width="26" height="26" viewBox="0 0 32 32"><circle cx="9" cy="16" r="4" fill="#ff6600"/><circle cx="23" cy="9" r="4" fill="#ff6600"/><circle cx="23" cy="23" r="4" fill="#ff6600"/><path d="M9 16L23 9M9 16L23 23" stroke="#ff6600" stroke-width="3"/></svg>
+    ApexNG<span>.drive</span>
   </div>
-
-  <div id="loading-screen">
-    <div class="brand"><div class="brand-icon">A</div>ApexNG<span>.drive</span></div>
-    <div class="load-box">
-      <div style="display:flex; justify-content:space-between; font-size:13px;">
-        <span id="load-status">Gerando malha da cidade e chuva...</span>
-        <span id="load-pct">0%</span>
-      </div>
-      <div class="load-bar-bg"><div class="load-bar-fill" id="load-bar"></div></div>
+  <div class="grid-wrap">
+    <div class="row1">
+      <div class="tile" id="btn-weather"><span class="badge">New!</span><svg viewBox="0 0 24 24"><path d="M7 14a5 5 0 1 1 4.9-6H22v4h-2v3h-3v-3h-5.1A5 5 0 0 1 7 14zm0-7a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg><h3>Quick-Start Experiences</h3><small id="lbl-weather">Clima: Nublado</small></div>
+      <div class="tile primary" id="btn-play"><svg viewBox="0 0 24 24"><path d="M4 20 8 4h3l-1 4h4l-1-4h3l4 16h-4l-1-5h-6l-1 5H4zm7-9h2l-.5-2h-1L11 11z"/></svg><h3>Freeroam</h3><small>Jogar na Cidade</small></div>
+      <div class="tile" id="btn-cam"><span class="badge">New!</span><svg viewBox="0 0 24 24"><path d="M3 5h8v14H3V5zm10 0h8v14h-8V5z"/></svg><h3>Split-Screen</h3><small id="lbl-cam">Câmera: Traseira</small></div>
     </div>
-  </div>
-
-  <div id="hud">
-    <button class="hud-btn" id="btn-esc">ESC / MENU</button>
-    <div class="controls-hint"><b>WASD</b> Dirigir • <b>Espaço</b> Freio • <b>C</b> Câmera • <b>L</b> Faróis • <b>R</b> Reparar</div>
-    <div class="damage-app">
-      <div style="font-size:11px; color:#aaa;">INTEGRIDADE</div>
-      <div class="car-diagram" id="damage-box"></div>
-      <div id="integrity-txt" style="font-size:13px; font-weight:700; color:#2ecc71;">100%</div>
-    </div>
-    <canvas class="minimap" id="minimap" width="150" height="150"></canvas>
-    <div class="tacho-app">
-      <div class="tacho-circle">
-        <div class="speed-val" id="speed-txt">0</div>
-        <div style="font-size:10px; color:#aaa;">KM/H</div>
-        <div class="gear-badge" id="gear-txt">N</div>
-      </div>
-      <div class="pedals">
-        <div class="pedal-col" title="Freio"><div class="pedal-fill" id="bar-brake" style="background:#e74c3c;"></div></div>
-        <div class="pedal-col" title="Acelerador"><div class="pedal-fill" id="bar-throttle" style="background:#2ecc71;"></div></div>
+    <div class="row2">
+      <div class="tile" id="btn-career"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h6v-5h2v5h6v-8h3L12 3z"/></svg><h3>Career</h3><small>Reparar Veículo (R)</small></div>
+      <div class="tile" id="btn-color"><svg viewBox="0 0 24 24"><path d="M18.9 6c-.2-.6-.8-1-1.4-1h-11c-.7 0-1.2.4-1.4 1L3 12v8c0 .5.5 1 1 1h1c.6 0 1-.5 1-1v-1h12v1c0 .5.4 1 1 1h1c.5 0 1-.5 1-1v-8l-2.1-6zM6.5 16a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm11 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM5 11l1.5-4.5h11L19 11H5z"/></svg><h3>Gameplay Selector</h3><small id="lbl-color">Cor: Rosso Corsa</small></div>
+      <div class="tile" id="btn-night"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg><h3>Rally</h3><small>Alternar Dia / Noite</small></div>
+      <div class="col4">
+        <div class="tile" id="btn-more"><svg viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><h3>More...</h3><small id="lbl-gfx">Gráficos: Alto</small></div>
+        <div class="sub-stack">
+          <button class="btn-s" id="btn-opt">Options</button>
+          <button class="btn-s" id="btn-repo">Repository (2/7)</button>
+          <button class="btn-s" id="btn-cred">Credits</button>
+          <button class="btn-s quit" id="btn-quit">Quit</button>
+        </div>
       </div>
     </div>
   </div>
+</div>
 
-  <script>
-    const canvas = document.getElementById('game-canvas');
-    const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
+<div id="loader">
+  <div style="font-size:24px;font-weight:800;letter-spacing:1px">APEXNG<span style="color:#ff6600">.DRIVE</span></div>
+  <div class="bar-bg"><div class="bar-fill" id="load-bar"></div></div>
+  <div id="load-txt" style="font-size:13px;color:#ccc">Carregando malha urbana... 0%</div>
+  <div class="tips"><b>CONTROLES:</b> WASD Dirigir • ESPAÇO Freio de mão • L Faróis • C Câmera • R Reparar/Reset • ESC Menu</div>
+</div>
 
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b0e14);
-    scene.fog = new THREE.FogExp2(0x0b0e14, 0.008);
+<div id="hud">
+  <div class="app" id="app-tl">
+    <button class="esc-btn" id="hud-esc">ESC / MENU</button>
+    <canvas id="dmg-cv" width="90" height="145"></canvas>
+  </div>
+  <div class="app" id="app-bl">
+    <canvas id="gps-cv" width="165" height="165"></canvas>
+  </div>
+  <div id="app-br">
+    <div class="pedals">
+      <div class="p-col"><div class="p-track"><div class="p-bar" id="bar-brk" style="background:#e53935"></div></div>BRK</div>
+      <div class="p-col"><div class="p-track"><div class="p-bar" id="bar-thr" style="background:#43a047"></div></div>THR</div>
+      <div class="p-col"><div class="p-track"><div class="p-bar" id="bar-hbk" style="background:#ff6600"></div></div>P-B</div>
+    </div>
+    <canvas id="tacho-cv" width="190" height="190"></canvas>
+  </div>
+</div>
 
-    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 600);
-
-    const hemiLight = new THREE.HemisphereLight(0x446699, 0x111318, 0.9);
-    scene.add(hemiLight);
-    const dirLight = new THREE.DirectionalLight(0xaaccff, 1.2);
-    dirLight.position.set(60, 120, 40);
-    dirLight.castShadow = true;
-    scene.add(dirLight);
-
-    const roadCanvas = document.createElement('canvas');
-    roadCanvas.width = 256;
-    roadCanvas.height = 256;
-    const rCtx = roadCanvas.getContext('2d');
-    rCtx.fillStyle = '#181b20';
-    rCtx.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 4000; i++) {
-      rCtx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.25)';
-      rCtx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
-    }
-    const roadTex = new THREE.CanvasTexture(roadCanvas);
-    roadTex.wrapS = roadTex.wrapT = THREE.RepeatWrapping;
-    roadTex.repeat.set(80, 80);
-
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(900, 900),
-      new THREE.MeshStandardMaterial({ map: roadTex, bumpMap: roadTex, bumpScale: 0.05, roughness: 0.25, metalness: 0.35 })
-    );
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    scene.add(ground);
-
-    const buildings = [];
-    const blockStep = 48;
-    const winCanvas = document.createElement('canvas');
-    winCanvas.width = 64;
-    winCanvas.height = 64;
-    const wCtx = winCanvas.getContext('2d');
-    wCtx.fillStyle = '#12151c';
-    wCtx.fillRect(0, 0, 64, 64);
-
-    for (let y = 6; y < 60; y += 14) {
-      for (let x = 6; x < 60; x += 14) {
-        wCtx.fillStyle = Math.random() > 0.35 ? '#ffd27d' : '#1e2430';
-        wCtx.fillRect(x, y, 8, 9);
-      }
-    }
-    const winTex = new THREE.CanvasTexture(winCanvas);
-    winTex.wrapS = winTex.wrapT = THREE.RepeatWrapping;
-
-    for (let gx = -4; gx <= 4; gx++) {
-      for (let gz = -4; gz <= 4; gz++) {
+<div id="opt-modal">
+  <div class="opt-box">
+    <h3 style="color:#ff6600">Configurações ApexNG.drive</h3>
+    <div class="opt-row"><span>Clima / Horário</span><select id="sel-w"><option value="0">Nublado</option><option value="1">Pôr-do-Sol</option><option value="2">Noite</option></select></div>
+    <div class="opt-row"><span>Cor do Carro</span><select id="sel-c"><option value="0">Rosso Corsa</option><option value="1">Laranja ApexNG</option><option value="2">Azul Cobalto</option><option value="3">Preto Carbono</option><option value="4">Branco Pérola</option></select></div>
+    <div class="opt-row"><span>Qualidade Gráfica</span><select id="sel-g"><option value="high">Alto</option><option value="low">Leve (FPS)</option></select></div>
